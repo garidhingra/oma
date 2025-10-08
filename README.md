@@ -302,3 +302,80 @@ where client_id in (select id from patients where user_id = auth.uid());
 - Add route protection middleware
 - Rename “Patients” → “Clients” after MVP
 
+---
+
+## 🧭 OMA Tech Build — Week 5 + Week 6 Summary
+
+### **Week 5 — Stability, Routing & Core Dashboard Verification**
+**Objectives**
+- Strengthen the foundation before expanding to multi-role logic.  
+- Verify end-to-end data flow between Supabase ↔ Next.js dashboards.  
+- Resolve build & runtime errors; validate route structure.
+
+**Key Implementations**
+- ✅ Fixed `Sidebar.js` and build syntax errors for `/dashboard` and `/app/my-plan`.  
+- ✅ Verified environment consistency: `.env.local`, Supabase project URL + API keys.  
+- ✅ Completed route testing for clinician/patient dashboards.  
+- ✅ Added visual polish to login & navigation layout.  
+- ✅ Updated project README and branch hygiene before migration work.
+
+**Outcome**
+> System reached production-ready stability.  
+> Ready for terminology & architecture transition in Week 6.
+
+---
+
+### **Week 6 — Practitioner ↔ Member Architecture Migration**
+**Objective**
+Transform OMA from medical language to a scalable, wellness-centric architecture using:
+with practitioner sub-roles: **Nutritionist · Healer · Coach · Therapist · Admin**
+
+**Key Database Work (Supabase / Postgres)**
+- ✅ Replaced legacy `clinicians / patients` schema with `practitioners / members`.  
+- ✅ Introduced `programs`, `sessions`, `entries`, `insights`, `diet_templates`, and `program_links`.  
+- ✅ Migrated all primary and foreign keys from **BIGINT → UUID** for scalable, secure identity.  
+- ✅ Re-implemented Row Level Security (RLS):  
+  - `member_can_view_self`  
+  - `practitioner_can_view_self`  
+  - `admin_can_view_all`  
+- ✅ Cleaned all Curelink references; aligned legal copy to wellness terminology.  
+- ✅ Added reusable `<Disclaimer />` component in both practitioner & member dashboards.  
+
+**Key Frontend Updates**
+- `/dashboard` → `/practitioner`  
+- `/app/my-plan` → `/member`  
+- Dynamic role rendering via `role_type` (nutritionist / healer / coach / therapist / admin).  
+- Maintained OMA’s sage-cream minimalist aesthetic.
+
+**Final Database State**
+| Table | Core Purpose |
+|--------|---------------|
+| members | Unified user table for all members |
+| practitioners | Umbrella for all practitioner roles |
+| programs | Services (meal plans · rituals · courses · challenges) |
+| sessions | Onboarding / follow-ups / cohorts |
+| entries | Member daily logs & reflections |
+| insights | Practitioner feedback |
+| diet_templates | Admin & practitioner editable blueprints |
+| program_links | Member ↔ program mapping |
+| logs | Internal audit & activity history |
+
+**Outcome**
+> ✅ Full UUID alignment, clean RLS, and legal wellness architecture achieved.  
+> Ready to proceed to Week 7 — *Frontend Aesthetic Integration & Practitioner Dashboard Polish.*
+
+---
+
+## 🌱 Next → Week 7 Goals
+
+**Theme:** _“Frontend Harmony and Experience Layer”_
+
+**Planned Focus**
+- Integrate aesthetic upgrades for Practitioner & Member dashboards.  
+- Add role-based navigation and profile switch logic.  
+- Begin modular UI setup for “Programs”, “Diet Templates”, and “Insights”.  
+- Ensure visual consistency (OMA Sage/Cream + Gold Accent).  
+- Add “tip of the day” placeholder component for mindfulness / wellness nudge.  
+
+---
+
