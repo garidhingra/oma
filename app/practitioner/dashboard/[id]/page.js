@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { supabase } from "../../../lib/supabaseClient";
+// ✅ FIXED: correct path to reach the lib folder (4 levels up)
+import { supabase } from "../../../../lib/supabaseClient";
 import Link from "next/link";
-import LogoutButton from "../../../components/LogoutButton";
+import LogoutButton from "../../../../components/LogoutButton";
 
 export default function PatientDetail() {
   const { id } = useParams(); // patient.id

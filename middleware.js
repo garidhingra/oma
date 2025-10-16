@@ -1,29 +1,19 @@
 import { NextResponse } from "next/server";
-import { createServerClient } from "@supabase/ssr";
 
-export async function middleware(request) {
-  const response = NextResponse.next();
+export function middleware(request) {
+  const { pathname } = request.nextUrl;
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    {
-      cookies: {
-        get: (name) => request.cookies.get(name)?.value,
-        set: (name, value, options) => {
-          request.cookies.set({ name, value, ...options });
-          response.cookies.set({ name, value, ...options });
-        },
-        remove: (name, options) => {
-          request.cookies.delete(name);
-          response.cookies.delete(name);
-        },
-      },
-    }
-  );
+  // Allow clean routing for practitioner and member
+  if (pathname === "/practitioner" || pathname === "/practitioner/") {
+    return NextResponse.next();
+  }
+  if (pathname === "/member" || pathname === "/member/") {
+    return NextResponse.next();
+  }
 
-  // refresh or validate session silently
-  await supabase.auth.getSession();
-
-  return response;
+  return NextResponse.next();
 }
+
+export const config = {
+  matcher: ["/practitioner/:path*", "/member/:path*"],
+};

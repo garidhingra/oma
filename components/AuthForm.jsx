@@ -1,16 +1,13 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { supabase } from '../lib/supabase';
+import { useState } from "react";
+import { supabase } from "../lib/supabaseClient"; // ✅ correct path
 import OMAButton from "./OMAButton";
 
-<OMAButton type="submit">Login</OMAButton>
-
-
 export default function AuthForm() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [role, setRole] = useState('patient'); // default role
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState("patient"); // default role
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -19,20 +16,16 @@ export default function AuthForm() {
     setLoading(true);
     setError(null);
 
-    // sign in first
-    const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    // Try sign-in first
+    const { data: signInData, error: signInError } =
+      await supabase.auth.signInWithPassword({ email, password });
 
     let userId;
 
     if (signInError) {
-      // if login fails → try signup
-      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-        email,
-        password,
-      });
+      // If login fails → try signup
+      const { data: signUpData, error: signUpError } =
+        await supabase.auth.signUp({ email, password });
 
       if (signUpError) {
         setError(signUpError.message);
@@ -42,26 +35,26 @@ export default function AuthForm() {
 
       userId = signUpData.user.id;
 
-      // insert into profiles
-      await supabase.from('profiles').insert([{ id: userId, role }]);
+      // Insert into profiles (role)
+      await supabase.from("profiles").insert([{ id: userId, role }]);
     } else {
       userId = signInData.user.id;
     }
 
-    // fetch profile to know role
+    // Get role from profiles
     const { data: profile } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', userId)
+      .from("profiles")
+      .select("role")
+      .eq("id", userId)
       .single();
 
     setLoading(false);
 
-    // redirect based on role
-    if (profile?.role === 'clinician') {
-      window.location.href = '/dashboard';
+    // ✅ Redirect to real routes in your app
+    if (profile?.role === "clinician") {
+      window.location.href = "/practitioner";
     } else {
-      window.location.href = '/app/profile';
+      window.location.href = "/member";
     }
   }
 
@@ -101,14 +94,9 @@ export default function AuthForm() {
         <option value="clinician">Clinician</option>
       </select>
 
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full bg-indigo-600 text-white py-2 rounded hover:bg-indigo-700"
-      >
-        {loading ? 'Loading...' : 'Log in'}
-      </button>
+      <OMAButton type="submit" disabled={loading}>
+        {loading ? "Loading..." : "Log in"}
+      </OMAButton>
     </form>
   );
 }
-

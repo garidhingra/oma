@@ -1,12 +1,8 @@
 "use client";
 import { useState, useEffect } from "react";
 import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
-import { useRouter } from "next/navigation";  // ✅ correct import, stays here
-<OMAButton type="submit">Submit Plan</OMAButton>
-
-
-// ❌ No LogoutButton import here
-// ❌ No AssignPlanModal reimport
+import { useRouter } from "next/navigation";
+import OMAButton from "./OMAButton"; // ✅ import if you want to use it
 
 export default function AssignPlanModal({ patient, onClose }) {
   const supabase = createClientComponentClient();
@@ -17,13 +13,9 @@ export default function AssignPlanModal({ patient, onClose }) {
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [assigning, setAssigning] = useState(false);
 
-  // 🩺 Load clinician templates
   useEffect(() => {
     const loadTemplates = async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
+      const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
       const { data, error } = await supabase
@@ -33,25 +25,16 @@ export default function AssignPlanModal({ patient, onClose }) {
 
       if (error) console.error(error);
       else setTemplates(data || []);
-
       setLoading(false);
     };
     loadTemplates();
   }, [supabase]);
 
-  // 🌿 Assign plan to patient
   const handleAssign = async () => {
-    console.log("Assign button clicked ✅");
-    if (!selectedTemplate || !patient) {
-      console.warn("No template or patient selected");
-      return;
-    }
-
+    if (!selectedTemplate || !patient) return;
     setAssigning(true);
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const { data: { user } } = await supabase.auth.getUser();
 
     const { error } = await supabase.from("assigned_plans").insert({
       client_id: patient.id,
@@ -66,7 +49,7 @@ export default function AssignPlanModal({ patient, onClose }) {
       alert("❌ Error assigning plan");
     } else {
       alert(`✅ ${selectedTemplate.name} assigned to ${patient.name}`);
-      router.refresh(); // ✅ clean refresh, no RSC payload error
+      router.refresh();
     }
   };
 
@@ -90,20 +73,13 @@ export default function AssignPlanModal({ patient, onClose }) {
                 key={t.id}
                 role="button"
                 tabIndex={0}
-                onClick={() => {
-                  console.log("Template clicked →", t.name);
-                  setSelectedTemplate(t);
-                }}
+                onClick={() => setSelectedTemplate(t)}
                 onKeyDown={(e) => e.key === "Enter" && setSelectedTemplate(t)}
                 className={`p-3 border rounded-lg transition-all duration-200 ${
                   selectedTemplate?.id === t.id
                     ? "border-[#6B8E7D] bg-[#E8F0EB]"
                     : "border-gray-200 hover:border-[#6B8E7D] hover:bg-gray-50"
                 }`}
-                style={{
-                  cursor: "pointer",
-                  userSelect: "none",
-                }}
               >
                 <span className="text-[#6B8E7D] font-medium">{t.name}</span>
               </div>
@@ -113,29 +89,20 @@ export default function AssignPlanModal({ patient, onClose }) {
 
         <div className="flex justify-end gap-3 mt-6">
           <button
-            onClick={() => {
-              console.log("Cancel clicked");
-              onClose();
-            }}
+            onClick={onClose}
             className="text-sm text-gray-500 underline hover:text-gray-700"
           >
             Cancel
           </button>
 
-          <button
+          {/* ✅ If you want your OMA button instead of plain button */}
+          <OMAButton
             onClick={handleAssign}
             disabled={!selectedTemplate || assigning}
-            className={`text-sm px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
-              !selectedTemplate
-                ? "bg-gray-300 text-white cursor-not-allowed"
-                : "bg-[#6B8E7D] text-white hover:bg-[#5a7c6c]"
-            }`}
-            style={{
-              cursor: !selectedTemplate ? "not-allowed" : "pointer",
-            }}
+            type="button"
           >
             {assigning ? "Assigning…" : "Assign"}
-          </button>
+          </OMAButton>
         </div>
       </div>
     </div>

@@ -20,7 +20,7 @@ export default function SignupPage() {
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/app`, // redirect after verification
+        emailRedirectTo: `${window.location.origin}/member`,
         },
       });
 

@@ -1,13 +1,14 @@
-@import "tailwindcss";
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Global reset */
+/* 🌿 Global reset */
 body {
   margin: 0;
   padding: 0;
+  background-color: #F9F8F3; /* OMA cream */
+  color: #2F2F2F;
+  font-family: system-ui, sans-serif;
 }
 
 /* ------------------------------
@@ -15,22 +16,23 @@ body {
    ------------------------------ */
 :root {
   --oma-sage: #6B8E7D;
-  --oma-cream: #F5F5F0;
+  --oma-cream: #F9F8F3;
+  --oma-gold: #D6B25E;
 }
 
 /* Core reusable UI patterns */
 .oma-card {
-  @apply rounded-2xl shadow-sm border bg-[var(--oma-cream)] border-black/10;
+  @apply rounded-2xl shadow-sm border border-gray-200 bg-[var(--oma-cream)];
 }
 
 .oma-badge {
   @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium text-white;
-  background: var(--oma-sage);
+  background-color: var(--oma-sage);
 }
 
 .oma-btn {
   @apply rounded-2xl px-3 py-2 font-medium shadow-sm text-white;
-  background: var(--oma-sage);
+  background-color: var(--oma-sage);
 }
 
 .oma-btn-outline {

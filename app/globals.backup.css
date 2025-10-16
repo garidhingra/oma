@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------
+   🌿 OMA Brand Tokens & Utilities
+   ------------------------------ */
+:root {
+  --oma-sage: #E8E6DA;
+  --oma-cream: #F9F8F3;
+}
+
+/* Global reset */
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------------------------------
+   🌸 Custom OMA utility components
+   --------------------------------- */
+@layer components {
+  .oma-card {
+    @apply rounded-2xl shadow-sm border bg-[var(--oma-cream)] border-black/10;
+  }
+
+  .oma-badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium text-white;
+    background: var(--oma-sage);
+  }
+
+  .oma-btn {
+    @apply rounded-2xl px-3 py-2 font-medium shadow-sm text-white;
+    background: var(--oma-sage);
+  }
+
+  .oma-btn-outline {
+    @apply rounded-2xl px-3 py-2 font-medium border text-[var(--oma-sage)] border-[var(--oma-sage)] bg-white;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    @apply text-gray-800;
+  }
+
+  p {
+    @apply text-gray-700 leading-relaxed;
+  }
+}
