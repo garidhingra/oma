@@ -1,14 +1,21 @@
 "use client";
 import { createContext, useContext, useState, useEffect } from "react";
-import { supabase } from "../lib/supabaseClient"; // ✅ fixed path
+import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
 
 const AuthContext = createContext();
 
-export default function AuthProvider({ children }) {
-  const [session, setSession] = useState(null);
+export function AuthProvider({ children }) {
+  const [session, setSession] = useState(undefined);
+  const supabase = createClientComponentClient();
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data?.session));
+    const getSession = async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      setSession(session);
+    };
+    getSession();
 
     const {
       data: { subscription },
@@ -17,7 +24,7 @@ export default function AuthProvider({ children }) {
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [supabase]);
 
   return (
     <AuthContext.Provider value={{ session, supabase }}>
@@ -26,6 +33,4 @@ export default function AuthProvider({ children }) {
   );
 }
 
-export function useAuth() {
-  return useContext(AuthContext);
-}
+export const useAuth = () => useContext(AuthContext);

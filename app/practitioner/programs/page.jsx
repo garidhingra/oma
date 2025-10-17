@@ -10,20 +10,25 @@ export default function ProgramsPage() {
   const [programs, setPrograms] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // 🩵 Fetch clinician programs dynamically
   useEffect(() => {
     const fetchPrograms = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) return;
 
-      // 🩺 Using `diet_templates` table for now (you can later rename to `programs`)
       const { data, error } = await supabase
-        .from("diet_templates")
+        .from("diet_templates") // ⚠️ Replace with "programs" later
         .select("id, name, created_at")
         .eq("clinician_id", user.id)
         .order("created_at", { ascending: false });
 
-      if (error) console.error("Error loading programs:", error);
-      else setPrograms(data || []);
+      if (error) {
+        console.error("Error loading programs:", error);
+      } else {
+        setPrograms(data || []);
+      }
 
       setLoading(false);
     };
@@ -32,14 +37,16 @@ export default function ProgramsPage() {
   }, [supabase]);
 
   return (
-    <main className="p-6 space-y-4">
+    <main className="p-6 space-y-4 bg-[var(--oma-cream)] min-h-screen">
       {/* Header */}
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-[#6B8E7D]">My Programs</h1>
+        <h1 className="text-2xl font-semibold text-[var(--oma-sage)]">
+          My Programs
+        </h1>
 
         <Link
           href="/practitioner/programs/new"
-          className="flex items-center gap-2 text-sm text-[#6B8E7D] hover:underline"
+          className="flex items-center gap-2 text-sm text-[var(--oma-sage)] hover:text-[var(--oma-gold)] transition"
         >
           <PlusCircle size={16} /> Create Program
         </Link>
@@ -57,10 +64,10 @@ export default function ProgramsPage() {
           {programs.map((p) => (
             <div
               key={p.id}
-              className="bg-white p-4 rounded-xl shadow-sm border hover:shadow-md transition flex flex-col justify-between"
+              className="oma-card p-4 hover:shadow-md transition flex flex-col justify-between"
             >
               <div>
-                <h2 className="font-medium text-[#6B8E7D]">{p.name}</h2>
+                <h2 className="font-medium text-[var(--oma-sage)]">{p.name}</h2>
                 <p className="text-sm text-gray-500 mt-1">
                   Created on {new Date(p.created_at).toLocaleDateString()}
                 </p>
@@ -68,7 +75,7 @@ export default function ProgramsPage() {
 
               <Link
                 href={`/practitioner/templates/${p.id}`}
-                className="mt-3 text-sm text-[#6B8E7D] flex items-center gap-1 hover:underline"
+                className="mt-3 text-sm text-[var(--oma-sage)] flex items-center gap-1 hover:text-[var(--oma-gold)] transition"
               >
                 <Eye size={14} /> View
               </Link>
@@ -79,4 +86,3 @@ export default function ProgramsPage() {
     </main>
   );
 }
-

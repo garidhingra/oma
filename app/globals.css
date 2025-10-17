@@ -18,11 +18,12 @@ body {
   --oma-sage: #6B8E7D;
   --oma-cream: #F9F8F3;
   --oma-gold: #D6B25E;
+  --oma-gray: #2F2F2F;
 }
 
-/* Core reusable UI patterns */
+/* 🌿 Reusable UI patterns */
 .oma-card {
-  @apply rounded-2xl shadow-sm border border-gray-200 bg-[var(--oma-cream)];
+  @apply rounded-2xl border border-gray-200 bg-white shadow-sm hover:shadow-md transition;
 }
 
 .oma-badge {
@@ -30,20 +31,44 @@ body {
   background-color: var(--oma-sage);
 }
 
+/* Buttons */
 .oma-btn {
-  @apply rounded-2xl px-3 py-2 font-medium shadow-sm text-white;
+  @apply rounded-2xl px-4 py-2 font-medium shadow-sm text-white;
   background-color: var(--oma-sage);
 }
 
 .oma-btn-outline {
-  @apply rounded-2xl px-3 py-2 font-medium border text-[var(--oma-sage)] border-[var(--oma-sage)] bg-white;
+  @apply rounded-2xl px-4 py-2 font-medium border text-[var(--oma-sage)] border-[var(--oma-sage)] bg-white hover:bg-[var(--oma-sage)] hover:text-white transition;
 }
 
-/* Optional typography tone */
+/* 🌿 Typography */
 h1, h2, h3, h4, h5 {
   @apply text-gray-800;
 }
 
 p {
   @apply text-gray-700 leading-relaxed;
+}
+
+/* 🌿 Dashboard Theme Helpers */
+.oma-heading {
+  @apply text-[var(--oma-sage)] font-semibold text-2xl;
+}
+
+.oma-subtext {
+  @apply text-gray-500 text-sm;
+}
+
+/* 🌿 Gold Accent Utilities */
+.oma-accent {
+  color: var(--oma-gold);
+}
+
+.oma-border-accent {
+  border-color: var(--oma-gold);
+}
+
+/* 🌿 Shadow tone */
+.shadow-soft {
+  box-shadow: 0 2px 6px rgba(107, 142, 125, 0.08);
 }

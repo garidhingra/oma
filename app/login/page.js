@@ -1,13 +1,10 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { createBrowserClient } from "@supabase/ssr";
+import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
 
 export default function LoginPage() {
-  const supabase = createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
+  const supabase = createClientComponentClient();
   const router = useRouter();
 
   const [email, setEmail] = useState("");
@@ -21,8 +18,8 @@ export default function LoginPage() {
       const {
         data: { session },
       } = await supabase.auth.getSession();
+
       if (session?.user) {
-        // Redirect based on role
         const { data: profile } = await supabase
           .from("profiles")
           .select("role")
@@ -30,14 +27,14 @@ export default function LoginPage() {
           .single();
 
         if (profile?.role === "clinician") {
-          router.push("/dashboard");
+          router.replace("/practitioner/dashboard");
         } else {
-          router.push("/app/my-plan");
+          router.replace("/member/my-plan");
         }
       }
     }
     checkSession();
-  }, []);
+  }, [supabase, router]);
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -56,7 +53,6 @@ export default function LoginPage() {
       return;
     }
 
-    // ✅ Get role and redirect
     if (data.user) {
       const { data: profile } = await supabase
         .from("profiles")
@@ -65,9 +61,9 @@ export default function LoginPage() {
         .single();
 
       if (profile?.role === "clinician") {
-        router.push("/dashboard");
+        router.push("/practitioner/dashboard");
       } else {
-        router.push("/app/my-plan");
+        router.push("/member/my-plan");
       }
     }
   }
@@ -101,7 +97,7 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full bg-[#6B8E7D] text-white py-2 rounded-lg hover:bg-[#5a7c6c] transition"
           >
-            {loading ? "Logging in..." : "Log In"}
+            {loading ? "Logging in…" : "Log In"}
           </button>
           {error && <p className="text-red-500 text-sm text-center">{error}</p>}
         </form>

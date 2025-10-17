@@ -1,8 +1,9 @@
 "use client";
-import { supabase } from "../lib/supabaseClient";
+import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
 import { useRouter } from "next/navigation";
 
 export default function LogoutButton() {
+  const supabase = createClientComponentClient();
   const router = useRouter();
 
   async function handleLogout() {
@@ -16,19 +17,7 @@ export default function LogoutButton() {
   return (
     <button
       onClick={handleLogout}
-      className="
-        w-full 
-        bg-red-500 
-        text-white 
-        font-medium 
-        py-2 
-        rounded-lg 
-        hover:bg-red-600 
-        transition 
-        mt-4 
-        shadow-sm 
-        active:scale-[0.98]
-      "
+      className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition shadow-sm"
     >
       Logout
     </button>
