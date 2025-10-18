@@ -11,8 +11,10 @@ export default function TemplatesPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchTemplates = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+    async function fetchTemplates() {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) return;
 
       const { data, error } = await supabase
@@ -21,13 +23,10 @@ export default function TemplatesPage() {
         .eq("clinician_id", user.id)
         .order("created_at", { ascending: false });
 
-      if (error) {
-        console.error("Error fetching templates:", error);
-      } else {
-        setTemplates(data || []);
-      }
+      if (error) console.error("Error loading templates:", error);
+      else setTemplates(data || []);
       setLoading(false);
-    };
+    }
 
     fetchTemplates();
   }, [supabase]);
@@ -49,34 +48,33 @@ export default function TemplatesPage() {
           href="/practitioner/dashboard/templates/new"
           className="flex items-center gap-2 text-sm text-[#6B8E7D] hover:underline"
         >
-          <PlusCircle size={16} /> Create Template
+          <PlusCircle size={16} /> New Template
         </Link>
       </header>
 
-      {/* Templates List */}
+      {/* Body */}
       {loading ? (
         <p className="text-gray-500">Loading templates...</p>
       ) : templates.length === 0 ? (
         <p className="text-gray-500">
-          No templates found — create your first one!
+          No templates created yet. Add your first one!
         </p>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {templates.map((template) => (
+          {templates.map((t) => (
             <div
-              key={template.id}
-              className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition"
+              key={t.id}
+              className="bg-white p-4 rounded-xl shadow-sm border hover:shadow-md transition flex flex-col justify-between"
             >
               <div>
-                <h2 className="font-medium text-[#6B8E7D]">{template.name}</h2>
+                <h2 className="font-medium text-[#6B8E7D]">{t.name}</h2>
                 <p className="text-sm text-gray-500 mt-1">
-                  Created on{" "}
-                  {new Date(template.created_at).toLocaleDateString()}
+                  Created on {new Date(t.created_at).toLocaleDateString()}
                 </p>
               </div>
 
               <Link
-                href={`/practitioner/dashboard/templates/${template.id}`}
+                href={`/practitioner/dashboard/templates/${t.id}`}
                 className="mt-3 text-sm text-[#6B8E7D] flex items-center gap-1 hover:underline"
               >
                 <Eye size={14} /> View
@@ -88,3 +86,4 @@ export default function TemplatesPage() {
     </main>
   );
 }
+

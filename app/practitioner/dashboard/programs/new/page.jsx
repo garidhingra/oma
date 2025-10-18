@@ -4,34 +4,32 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
 
-export default function NewTemplatePage() {
+export default function NewProgramPage() {
   const supabase = createClientComponentClient();
   const router = useRouter();
 
   const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
+  const [goal, setGoal] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function handleCreateTemplate(e) {
+  async function handleCreateProgram(e) {
     e.preventDefault();
     setLoading(true);
     setError("");
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
-      setError("You must be logged in to create a template.");
+      setError("You must be logged in to create a program.");
       setLoading(false);
       return;
     }
 
-    const { error: insertError } = await supabase.from("diet_templates").insert([
+    const { error: insertError } = await supabase.from("programs").insert([
       {
         name,
-        description,
-        clinician_id: user.id,
+        goal,
+        coach_id: user.id,
         created_at: new Date().toISOString(),
       },
     ]);
@@ -40,33 +38,33 @@ export default function NewTemplatePage() {
 
     if (insertError) {
       console.error(insertError);
-      setError("Failed to create template. Try again.");
+      setError("Failed to create program. Try again.");
       return;
     }
 
-    alert("Template created successfully 🌿");
-    router.push("/practitioner/dashboard/templates");
+    alert("Program created successfully 🌿");
+    router.push("/practitioner/dashboard/programs");
   }
 
   return (
     <main className="min-h-screen bg-[var(--oma-cream)] flex items-center justify-center p-6">
       <div className="bg-white rounded-2xl shadow-md p-8 w-full max-w-md">
         <h1 className="text-2xl font-semibold text-[var(--oma-sage)] mb-4">
-          Create New Template
+          Create New Program
         </h1>
 
         {error && <p className="text-red-500 text-sm mb-2">{error}</p>}
 
-        <form onSubmit={handleCreateTemplate} className="space-y-4">
+        <form onSubmit={handleCreateProgram} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Template Name
+              Program Name
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Eg. 7-Day Weight Loss Plan"
+              placeholder="Eg. 21-Day Reset"
               required
               className="w-full border rounded-lg p-2 bg-[#FAFAFA] focus:outline-[var(--oma-sage)]"
             />
@@ -74,12 +72,12 @@ export default function NewTemplatePage() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Description
+              Program Goal
             </label>
             <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Briefly describe this plan"
+              value={goal}
+              onChange={(e) => setGoal(e.target.value)}
+              placeholder="Describe the main wellness goal"
               rows="3"
               className="w-full border rounded-lg p-2 bg-[#FAFAFA] focus:outline-[var(--oma-sage)]"
             />
@@ -90,7 +88,7 @@ export default function NewTemplatePage() {
             disabled={loading}
             className="w-full bg-[var(--oma-sage)] text-white py-2 rounded-lg font-medium hover:bg-[#5a7c6c] transition"
           >
-            {loading ? "Creating..." : "Create Template"}
+            {loading ? "Creating..." : "Create Program"}
           </button>
         </form>
       </div>
