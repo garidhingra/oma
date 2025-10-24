@@ -411,3 +411,39 @@ Refactor all practitioner routes under `/practitioner/dashboard/*`, establish cl
 > 💬 Routing is stable, auth secure, theme consistent, and CRUD foundation laid.  
 > Ready for Week 8 – Navigation & UX Polish.
 
+cat << 'EOF' >> README.md
+
+---
+
+## 🩶 Week 7 — Routing Cleanup & Program Flow Completion
+
+### 🎯 Overview
+Week 7 focused on stabilizing OMA’s backend logic and routing architecture, finalizing the secure baseline for all future feature layers.
+
+### ✅ Key Deliverables
+- **Role Logic:** Practitioner & Member role setup with AuthGuard and middleware redirects  
+- **Authentication:** Stable practitioner signup/login connected to Supabase `auth.users`  
+- **Schema Alignment:**  
+  - practitioners, members, programs, member_program_links, logs  
+  - Fixed column inconsistencies and trigger dependencies  
+- **RPC Functions:**  
+  - `create_program` → Creates program + logs action  
+  - `create_demo_member` → Adds demo member + logs creation  
+  - `link_member_to_program` → Safely links member to practitioner’s program  
+- **RLS Security:** Row-level policies verified for all key tables  
+- **Program Flow:** Fully functional program creation, assignment, and logging  
+- **GitHub Sync:** Repository connected successfully at  
+  [https://github.com/garidhingra/oma](https://github.com/garidhingra/oma)
+
+### 🪄 Developer Notes
+- All functions tested via authenticated Supabase client context (Next.js App Router)  
+- Supabase SQL triggers and RLS policies verified manually through SQL Editor  
+- Resolved: foreign-key, trigger, and `action` column issues from earlier weeks  
+
+### 🧭 Next Up — Week 8
+> Practitioner → Member Linking & Member Plan View  
+> Build UI for linking members to programs and create a member dashboard plan summary.
+
+---
+EOF
+
