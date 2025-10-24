@@ -12,18 +12,23 @@ export default function ProgramsPage() {
 
   useEffect(() => {
     async function fetchPrograms() {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) return;
 
-      // ✅ Correct table — programs
+      // ✅ Fetch with correct column names
       const { data, error } = await supabase
         .from("programs")
-        .select("id, name, goal, created_at")
-        .eq("coach_id", user.id)
+        .select("id, title, category, description, created_at")
+        .eq("practitioner_id", user.id)
         .order("created_at", { ascending: false });
 
-      if (error) console.error("Error fetching programs:", error);
-      else setPrograms(data || []);
+      if (error) {
+        console.error("Error fetching programs:", error);
+      } else {
+        setPrograms(data || []);
+      }
       setLoading(false);
     }
 
@@ -39,7 +44,7 @@ export default function ProgramsPage() {
             My Programs
           </h1>
           <p className="text-gray-500 text-sm">
-            Manage active wellness programs for your members.
+            Manage your wellness and nutrition programs.
           </p>
         </div>
 
@@ -51,7 +56,7 @@ export default function ProgramsPage() {
         </Link>
       </header>
 
-      {/* List */}
+      {/* Program List */}
       {loading ? (
         <p className="text-gray-500">Loading programs...</p>
       ) : programs.length === 0 ? (
@@ -66,11 +71,18 @@ export default function ProgramsPage() {
               className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition"
             >
               <div>
-                <h2 className="font-medium text-[var(--oma-sage)]">{p.name}</h2>
-                <p className="text-sm text-gray-500 mt-1">{p.goal}</p>
+                <h2 className="font-medium text-[var(--oma-sage)]">
+                  {p.title}
+                </h2>
+                <p className="text-sm text-gray-500 mt-1">{p.category}</p>
                 <p className="text-xs text-gray-400 mt-1">
                   {new Date(p.created_at).toLocaleDateString()}
                 </p>
+                {p.description && (
+                  <p className="text-xs text-gray-500 mt-2 line-clamp-2">
+                    {p.description}
+                  </p>
+                )}
               </div>
 
               <Link

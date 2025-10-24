@@ -7,9 +7,9 @@ import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
 export default function NewProgramPage() {
   const supabase = createClientComponentClient();
   const router = useRouter();
-
-  const [name, setName] = useState("");
-  const [goal, setGoal] = useState("");
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState("");
+  const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -18,31 +18,52 @@ export default function NewProgramPage() {
     setLoading(true);
     setError("");
 
-    const { data: { user } } = await supabase.auth.getUser();
+    // ✅ Step 1: Get the current user
+    const {
+      data: { user },
+      error: userError,
+    } = await supabase.auth.getUser();
+
+    if (userError) {
+      console.error("❌ Error fetching user:", userError.message);
+      setError("Unable to verify session.");
+      setLoading(false);
+      return;
+    }
+
     if (!user) {
       setError("You must be logged in to create a program.");
       setLoading(false);
       return;
     }
 
-    const { error: insertError } = await supabase.from("programs").insert([
-      {
-        name,
-        goal,
-        coach_id: user.id,
-        created_at: new Date().toISOString(),
-      },
-    ]);
+    console.log("👤 Logged-in user ID →", user.id);
+
+    // ✅ Step 2: Try inserting a new record
+    const { data, error: insertError } = await supabase
+      .from("programs")
+      .insert([
+        {
+          title,
+          category,
+          description,
+          practitioner_id: user.id,
+          created_at: new Date().toISOString(),
+        },
+      ])
+      .select(); // 🪶 return inserted row for verification
 
     setLoading(false);
 
+    // ✅ Step 3: Handle insert result
     if (insertError) {
-      console.error(insertError);
-      setError("Failed to create program. Try again.");
+      console.error("❌ Insert error:", insertError);
+      setError(insertError.message || "Failed to create program.");
       return;
     }
 
-    alert("Program created successfully 🌿");
+    console.log("✅ Insert successful:", data);
+    alert("🌿 Program created successfully!");
     router.push("/practitioner/dashboard/programs");
   }
 
@@ -53,36 +74,55 @@ export default function NewProgramPage() {
           Create New Program
         </h1>
 
-        {error && <p className="text-red-500 text-sm mb-2">{error}</p>}
+        {error && (
+          <p className="text-red-500 text-sm mb-2 text-center">{error}</p>
+        )}
 
         <form onSubmit={handleCreateProgram} className="space-y-4">
+          {/* Program Title */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Program Name
+              Title
             </label>
             <input
               type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Eg. 21-Day Reset"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Eg. 12-Week Wellness Reset"
               required
               className="w-full border rounded-lg p-2 bg-[#FAFAFA] focus:outline-[var(--oma-sage)]"
             />
           </div>
 
+          {/* Category */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Program Goal
+              Category
+            </label>
+            <input
+              type="text"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              placeholder="Eg. Weight Management, PCOS, Diabetes"
+              className="w-full border rounded-lg p-2 bg-[#FAFAFA] focus:outline-[var(--oma-sage)]"
+            />
+          </div>
+
+          {/* Description */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Description
             </label>
             <textarea
-              value={goal}
-              onChange={(e) => setGoal(e.target.value)}
-              placeholder="Describe the main wellness goal"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Brief description of the program"
               rows="3"
               className="w-full border rounded-lg p-2 bg-[#FAFAFA] focus:outline-[var(--oma-sage)]"
             />
           </div>
 
+          {/* Submit */}
           <button
             type="submit"
             disabled={loading}

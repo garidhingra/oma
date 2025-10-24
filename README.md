@@ -378,4 +378,36 @@ with practitioner sub-roles: **Nutritionist · Healer · Coach · Therapist · A
 - Add “tip of the day” placeholder component for mindfulness / wellness nudge.  
 
 ---
+## 🗓 Week 7 — Routing Cleanup & CRUD Base (Completed)
+
+### 🎯 Objective
+Refactor all practitioner routes under `/practitioner/dashboard/*`, establish clean navigation, integrate Supabase CRUD for Templates and Programs, and ensure stable authentication flow.
+
+### ✅ Key Deliverables
+- Unified routing under `/practitioner/dashboard/*`
+- Subpages: `/members`, `/programs`, `/templates` (+ `/new`)
+- Supabase Auth + session persistence
+- `AuthGuard` + `AuthProvider` working
+- Logout button confirmation
+- OMA theme (sage / cream / gold)
+- CRUD: Template fetch + insert
+- Repo hygiene + branch `week7-routing-cleanup`
+
+### 🧠 How to Test
+1. `npm run dev`
+2. Visit `http://localhost:3000/login`
+3. Login → Dashboard loads  
+4. Navigate to members, programs, templates  
+5. Create Template → Success alert  
+6. Logout → Back to login
+
+### 🧩 Next Steps → Week 8
+- Add persistent sidebar + header layout  
+- Role-based redirects via middleware  
+- Fix Supabase column names  
+- Add toast + optimistic UI  
+- Strengthen 404 guards  
+
+> 💬 Routing is stable, auth secure, theme consistent, and CRUD foundation laid.  
+> Ready for Week 8 – Navigation & UX Polish.
 

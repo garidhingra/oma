@@ -1,4 +1,5 @@
 "use client";
+
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
@@ -24,9 +25,12 @@ export default function LoginPage() {
           .from("profiles")
           .select("role")
           .eq("id", session.user.id)
-          .single();
+          .maybeSingle();
 
-        if (profile?.role === "clinician") {
+        const role =
+          profile?.role || session.user.user_metadata?.role || "client";
+
+        if (role === "clinician" || role === "coach" || role === "nutritionist") {
           router.replace("/practitioner/dashboard");
         } else {
           router.replace("/member/my-plan");
@@ -36,6 +40,7 @@ export default function LoginPage() {
     checkSession();
   }, [supabase, router]);
 
+  // ✅ Handles login submission
   async function handleLogin(e) {
     e.preventDefault();
     setLoading(true);
@@ -49,25 +54,36 @@ export default function LoginPage() {
     setLoading(false);
 
     if (error) {
-      setError(error.message);
+      console.error("❌ Login error:", error);
+      setError("Invalid email or password");
       return;
     }
 
-    if (data.user) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", data.user.id)
-        .single();
+    const user = data.user;
+    if (!user) {
+      setError("Login failed — no user returned");
+      return;
+    }
 
-      if (profile?.role === "clinician") {
-        router.push("/practitioner/dashboard");
-      } else {
-        router.push("/member/my-plan");
-      }
+    // ✅ Fetch role safely from 'profiles' or metadata
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    const role = profile?.role || user.user_metadata?.role || "client";
+    console.log("🪶 Role resolved →", role);
+
+    // ✅ Redirect based on resolved role
+    if (role === "clinician" || role === "coach" || role === "nutritionist") {
+      router.push("/practitioner/dashboard");
+    } else {
+      router.push("/member/my-plan");
     }
   }
 
+  // ✅ UI
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#E8F0EB] to-[#F5F5F0]">
       <div className="bg-white/90 backdrop-blur-sm shadow-lg rounded-2xl p-8 w-[360px]">
@@ -92,6 +108,7 @@ export default function LoginPage() {
             className="w-full border rounded-lg p-2 focus:outline-[#6B8E7D] bg-[#FAFAFA]"
             required
           />
+
           <button
             type="submit"
             disabled={loading}
@@ -99,7 +116,10 @@ export default function LoginPage() {
           >
             {loading ? "Logging in…" : "Log In"}
           </button>
-          {error && <p className="text-red-500 text-sm text-center">{error}</p>}
+
+          {error && (
+            <p className="text-red-500 text-sm text-center mt-2">{error}</p>
+          )}
         </form>
       </div>
     </div>

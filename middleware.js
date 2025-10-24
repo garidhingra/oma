@@ -1,19 +1,56 @@
 import { NextResponse } from "next/server";
+import { createMiddlewareClient } from "@supabase/auth-helpers-nextjs";
 
-export function middleware(request) {
-  const { pathname } = request.nextUrl;
+export async function middleware(req) {
+  const res = NextResponse.next();
+  const supabase = createMiddlewareClient({ req, res });
 
-  // Allow clean routing for practitioner and member
-  if (pathname === "/practitioner" || pathname === "/practitioner/") {
-    return NextResponse.next();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+
+  const pathname = req.nextUrl.pathname;
+
+  // Allow unauthenticated access to these routes
+  const publicPaths = ["/", "/login", "/signup"];
+  const isPublic = publicPaths.some((p) => pathname.startsWith(p));
+
+  // 🛑 1. Redirect unauthenticated users
+  if (!session && !isPublic) {
+    const redirectUrl = req.nextUrl.clone();
+    redirectUrl.pathname = "/login";
+    redirectUrl.searchParams.set("from", pathname);
+    return NextResponse.redirect(redirectUrl);
   }
-  if (pathname === "/member" || pathname === "/member/") {
-    return NextResponse.next();
+
+  // ✅ 2. Role-based redirect
+  if (session) {
+    const role = session.user.user_metadata?.role || "member";
+
+    // clinician / nutritionist / coach → practitioner dashboard
+    if (
+      ["/", "/login", "/signup", "/member/my-plan"].includes(pathname) &&
+      ["clinician", "nutritionist", "coach"].includes(role)
+    ) {
+      return NextResponse.redirect(
+        new URL("/practitioner/dashboard", req.url)
+      );
+    }
+
+    // member → member dashboard
+    if (
+      ["/", "/login", "/signup", "/practitioner/dashboard"].includes(pathname) &&
+      role === "member"
+    ) {
+      return NextResponse.redirect(new URL("/member/my-plan", req.url));
+    }
   }
 
-  return NextResponse.next();
+  return res;
 }
 
 export const config = {
-  matcher: ["/practitioner/:path*", "/member/:path*"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|assets).*)",
+  ],
 };
