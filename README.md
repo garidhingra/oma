@@ -447,3 +447,60 @@ Week 7 focused on stabilizing OMA’s backend logic and routing architecture, fi
 ---
 EOF
 
+---
+
+## Week 8 — Practitioner ↔ Member Linking & Corporate Mode
+# Week 8 — Practitioner ↔ Member Linking & Corporate Mode (Tech Backup)
+
+Branch
+-------
+git checkout -b week8-member-linking
+
+Highlights (what we added)
+--------------------------
+- `user_signups` mirror table + `handle_user_signup()` function + trigger
+- `public.user_profiles` table, RLS policies, and import of existing `auth.users`
+- Trigger `handle_new_user()` attached to `auth.users` (auto-create profiles)
+- `public.user_profiles` email sync: `sync_user_email()` + trigger `on_auth_user_email_update`
+- Organization & program linkage automation created via `handle_user_signup()`:
+  - creates `public.members` entry
+  - inserts into `public.organization_members`
+  - inserts into `public.program_members`
+- `organization_members` updated with `joined_at` timestamp
+- RLS enabled on `public.user_profiles` with `user_profiles_select_own`, `insert_own`, `update_own`
+- Debug fixes for PL/pgSQL functions (avoid PL/pgSQL variable vs column ambiguity)
+- Created safe, idempotent SQL snippets for deployment
+
+Schema (new/important)
+----------------------
+- `program_links` — links programs ↔ members (id, program_id, member_id, assigned_by, assigned_at, status)
+- `organizations` — (id, name, contact_email, created_at)
+- `organization_members` — (org_id, client_id, role, joined_at)
+- `user_signups` — mirror for auth.users (auth_user_id, email, role, full_name, created_at)
+- `user_profiles` — public profile table (id → auth.users.id, username, full_name, email, avatar_url, metadata, created_at, updated_at)
+
+RPC / Functions
+---------------
+- `public.handle_user_signup()` — handles insertion into members/orgs/programs on `user_signups`.
+- `public.handle_new_user()` — auto-create `user_profiles` when new `auth.users` row is created.
+- `public.sync_user_email()` — sync `auth.users.email` -> `public.user_profiles`.
+
+Front-end / Back-end integration
+--------------------------------
+- Front-end uses `supabase-js` (browser anon key) and server-side uses `service_role` only from secure server code (never exposed on client).
+- Mirror insertion: after signUp(), insert one row into `public.user_signups` to trigger server-side automation.
+
+Test checklist
+--------------
+1. Add user via Supabase Auth → profile row appears in `public.user_profiles`.
+2. Update email in `auth.users` → email syncs to `public.user_profiles`.
+3. Create user_signups entry (manual or app) → `members`, `organization_members`, and `program_members` entries created.
+4. Confirm RLS: authenticated user sees only own profile via client.
+5. Confirm triggers are enabled and `pg_trigger` shows `tgenabled = O` for them.
+
+Git commit
+----------
+git add .
+git commit -m "Week 8: Practitioner ↔ Member Linking + Corporate Mode Setup"
+git push -u origin week8-member-linking
+
