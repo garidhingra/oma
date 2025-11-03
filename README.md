@@ -504,3 +504,38 @@ git add .
 git commit -m "Week 8: Practitioner ↔ Member Linking + Corporate Mode Setup"
 git push -u origin week8-member-linking
 
+
+## ✅ Week 8 — Practitioner–Member Linking & Email Setup Progress
+
+### What Worked
+- Supabase auth + frontend login working
+- SMTP configured with Brevo (domain authenticated, DNS may take 2–48 hrs)
+- Members dashboard page added
+- Supabase server + browser client setup (`lib/supabaseServer.js` + `lib/supabaseClient.js`)
+- Role mapping logic clarified (frontend: `practitioner/member`, backend: `clinician/member/admin` for now)
+- RPC `link_member_to_program` aligned to `program_members` table fields
+
+### Why Members Not Showing Yet
+- Old `members` seed rows were manual and not linked to `auth.users`
+- New signups didn’t appear earlier due to email confirmation issue (SMTP propagation)
+- Resolution: wait for DNS → then real user flow will populate members
+
+### Temporary Dev Guidance
+To test members list right now, insert a new real linked row manually:
+
+\`\`\`sql
+INSERT INTO public.members (id, user_id, name)
+VALUES (gen_random_uuid(), '<AUTH_USER_ID_HERE>', 'Test Member');
+\`\`\`
+
+Or disable \"Require Email Confirmation\" in Supabase temporarily, then re-enable after SMTP fully passes.
+
+### Next Steps
+- Member detail page UI
+- Assign Program modal → calls RPC
+- Auto-create member profile trigger after signup
+- Enable organization/admin view scaling
+- Final role rename after Week 10 migration
+
+🌿 *OMA platform — Week 8 foundation stable, email infra activated, user linking pipeline set.*
+
